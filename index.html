@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>신경계 물리치료 중재 - 보행 퀴즈</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/variable/pretendardvariable.css" />
+    <style>
+        body { font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif; background-color: #f8fafc; }
+        .option-btn { transition: all 0.2s ease-in-out; }
+        .option-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
+        .correct { background-color: #dcfce7 !important; border-color: #22c55e !important; color: #166534 !important; }
+        .incorrect { background-color: #fee2e2 !important; border-color: #ef4444 !important; color: #991b1b !important; }
+        .fade-in { animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-blue-900 text-white shadow-md py-6 px-4">
+        <div class="max-w-3xl mx-auto flex items-center gap-4">
+            <i class="fa-solid fa-person-walking text-3xl text-blue-300"></i>
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight">신경계물리치료중재실습: 보행(Gait)</h1>
+                <p class="text-blue-200 text-sm mt-1">안산대학교 물리치료학과 심경섭 교수</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6">
+        <div class="max-w-3xl w-full bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden fade-in relative" id="quiz-container">
+            
+            <!-- Progress Bar -->
+            <div class="w-full bg-slate-100 h-2">
+                <div id="progress-bar" class="bg-blue-600 h-2 transition-all duration-300" style="width: 10%"></div>
+            </div>
+
+            <div class="p-6 sm:p-8">
+                <!-- Question Section -->
+                <div class="mb-6">
+                    <div class="flex justify-between items-end mb-4">
+                        <span class="text-sm font-bold text-blue-600 uppercase tracking-wider bg-blue-50 px-3 py-1 rounded-full" id="question-counter">Question 1 / 10</span>
+                        <button id="hint-btn" class="text-amber-500 hover:text-amber-600 text-sm font-medium transition-colors hidden" onclick="toggleHint()">
+                            <i class="fa-solid fa-lightbulb"></i> 힌트 보기
+                        </button>
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 leading-snug" id="question-text">질문이 여기에 표시됩니다.</h2>
+                    
+                    <!-- Hint Box -->
+                    <div id="hint-box" class="hidden mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-sm">
+                        <strong><i class="fa-solid fa-key mr-1"></i> 임상 힌트:</strong> <span id="hint-text"></span>
+                    </div>
+                </div>
+
+                <!-- Options -->
+                <div class="space-y-3" id="options-container">
+                    <!-- Options will be dynamically inserted here -->
+                </div>
+
+                <!-- Rationale Section (Hidden by default) -->
+                <div id="rationale-container" class="hidden mt-6 p-5 rounded-xl border fade-in">
+                    <h3 class="font-bold text-lg mb-2 flex items-center gap-2" id="rationale-title">
+                        <!-- Icon and Title -->
+                    </h3>
+                    <p class="text-slate-700 leading-relaxed" id="rationale-text"></p>
+                </div>
+
+                <!-- Controls -->
+                <div class="mt-8 flex justify-end">
+                    <button id="next-btn" class="hidden bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl shadow-md transition-colors flex items-center gap-2" onclick="nextQuestion()">
+                        다음 문제 <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result Screen -->
+        <div id="result-screen" class="hidden max-w-2xl w-full bg-white rounded-2xl shadow-xl border border-slate-200 p-8 text-center fade-in">
+            <div class="w-24 h-24 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center text-5xl mx-auto mb-6">
+                <i class="fa-solid fa-award"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-slate-900 mb-2">학습 완료!</h2>
+            <p class="text-slate-600 mb-8">모든 보행(Gait) 퀴즈를 성공적으로 마쳤습니다.</p>
+            
+            <div class="bg-slate-50 rounded-xl p-6 mb-8 border border-slate-100 inline-block min-w-[250px]">
+                <div class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-1">최종 점수</div>
+                <div class="text-5xl font-black text-blue-600"><span id="final-score">0</span><span class="text-2xl text-slate-400 font-medium"> / 10</span></div>
+            </div>
+
+            <div>
+                <button class="bg-blue-900 hover:bg-blue-800 text-white font-bold py-3 px-8 rounded-xl shadow-md transition-colors" onclick="restartQuiz()">
+                    <i class="fa-solid fa-rotate-right mr-2"></i> 퀴즈 다시 풀기
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-slate-900 py-6 text-center">
+        <p class="text-slate-400 text-sm">© Ansan University, Dept. of Physical Therapy. Prof. Sim Gyeongseop.</p>
+    </footer>
+
+    <script>
+        const quizData = [
+            {
+                question: "정상 성인의 보행 공간적 서술(Spatial descriptors) 중 수치가 올바르게 짝지어진 것은?",
+                options: [
+                    { text: "발각도(Foot angle) - 15~20도", rationale: "정상 보행에서 발각도는 약 5~7도입니다.", isCorrect: false },
+                    { text: "한발짝 너비(Step width) - 8~10cm", rationale: "정상 보행에서 한발짝 너비(Step width)는 안정성을 제공하는 기저면으로 약 8~10cm를 유지합니다.", isCorrect: true },
+                    { text: "한걸음 길이(Stride length) - 72cm", rationale: "한걸음 길이는 양발이 한 번씩 번갈아 닿는 거리로 약 144cm입니다. 72cm는 한발짝 길이(Step length)입니다.", isCorrect: false },
+                    { text: "한발짝 길이(Step length) - 144cm", rationale: "한발짝 길이는 약 72cm이며, 144cm는 한걸음 길이(Stride length)를 의미합니다.", isCorrect: false }
+                ],
+                hint: "보행 시 양발 사이의 좌우 간격은 기저면(BOS)을 형성하며, 보통 10cm를 넘지 않습니다."
+            },
+            {
+                question: "발이 지면과 접촉하면서 체중을 수용(Weight acceptance)하는 기간이며, 초기 양다리지지기(Double-limb support)에 해당하는 보행 주기는?",
+                options: [
+                    { text: "초기 닿기 (Initial contact)", rationale: "초기 닿기는 발꿈치가 지면에 닿는 순간(0%)을 의미하며, 체중 수용 과정이 시작되는 지점이나 '기간(Period)' 전체를 포괄하지는 않습니다.", isCorrect: false },
+                    { text: "부하반응기 (Loading response)", rationale: "부하반응기는 초기 닿기 직후부터 반대쪽 발이 지면에서 떨어지기 전(0~10%)까지의 체중 수용기로, 초기 양다리지지기에 해당합니다.", isCorrect: true },
+                    { text: "중간디딤기 (Mid stance)", rationale: "중간디딤기는 한다리지지기(Single-limb support) 기간으로 체중이 한쪽 다리로 완전히 넘어온 상태입니다.", isCorrect: false },
+                    { text: "전흔듦기 (Pre swing)", rationale: "전흔듦기는 말기 양다리지지기로 체중 수용이 아닌 다리를 앞으로 밀기(Push off) 위해 준비하는 단계입니다.", isCorrect: false }
+                ],
+                hint: "보행주기의 0~10% 구간에 해당하며, 충격 흡수와 체중 부하를 일차적으로 담당하는 시기입니다."
+            },
+            {
+                question: "정상 보행의 시상면(Sagittal plane) 관절운동형상학에 대한 설명으로 옳은 것은?",
+                options: [
+                    { text: "골반(Pelvis)은 약 10~15도의 앞뒤 기울임이 발생한다.", rationale: "골반은 시상면에서 약 2~4도의 미세한 앞뒤 기울임(anterior-posterior tilt)만 발생합니다.", isCorrect: false },
+                    { text: "엉덩관절(Hip joint)은 약 30도 굽힘에서 10도 폄까지 움직인다.", rationale: "정상 보행 중 엉덩관절은 약 30도의 굽힘(초기 닿기 부근)과 10도의 폄(후기 디딤기) 범위 내에서 움직입니다.", isCorrect: true },
+                    { text: "무릎관절(Knee joint)은 최대 90도까지 굽힘된다.", rationale: "보행 중 무릎관절은 초기 흔듦기(Initial swing)에서 약 60도까지 최대로 굽힘됩니다.", isCorrect: false },
+                    { text: "발목관절(Ankle joint)은 최대 30도의 발등굽힘이 일어난다.", rationale: "발목관절은 최대 약 10도의 발등굽힘(Dorsiflexion)과 20도의 발바닥쪽굽힘(Plantarflexion) 범위를 가집니다.", isCorrect: false }
+                ],
+                hint: "보행의 시상면 각도와 관련하여 '30(Hip), 60(Knee), 30(Ankle: 10 dorsi + 20 plantar)' 법칙을 떠올려보세요."
+            },
+            {
+                question: "앞정강근(Tibialis anterior)과 같은 발등굽힘근육의 약화로 인해 흔듦기(Swing phase) 동안 발처짐(Foot drop)이 발생하는 환자에게서 발끝이 지면에 끌리는 것을 방지하기 위해 주로 관찰되는 보상작용은?",
+                options: [
+                    { text: "과도한 앞쪽 몸통 기울임 (Forward trunk lean)", rationale: "이는 넙다리네갈래근(Quadriceps) 약화 시 무릎 꺾임을 막기 위해 나타나는 보상 작용입니다.", isCorrect: false },
+                    { text: "과도한 무릎과 엉덩관절 굽힘 (Excessive knee and hip flexion)", rationale: "발등굽힘이 제한되면 기능적으로 다리가 길어지기 때문에, 지면에 발이 걸리는 것을 피하려고 엉덩관절과 무릎을 비정상적으로 높이 드는 보상 작용(Steppage gait)이 나타납니다.", isCorrect: true },
+                    { text: "디딤기 다리의 무릎 과다폄 (Knee hyperextension)", rationale: "이는 발목 발바닥쪽굽힘 구축(Plantar flexor contracture)으로 인해 발꿈치가 닿지 않을 때 나타나는 보상 작용입니다.", isCorrect: false },
+                    { text: "몸통을 뒤로 젖히는 동작 (Backward trunk lean)", rationale: "이는 큰볼기근(Gluteus maximus) 약화 시 신체의 중력선을 고관절 뒤로 위치시켜 신전 모멘트를 유지하기 위한 보상 작용입니다.", isCorrect: false }
+                ],
+                hint: "지면에 발끝이 걸리지 않도록 하려면, 인체는 흔듦기 다리를 전체적으로 평소보다 더 높이 들어 올려야 합니다."
+            },
+            {
+                question: "디딤기(Stance phase) 동안 골반의 안정성을 잃어 체중을 지지하는 다리 쪽으로 몸통이 측면으로 기울어지고, 반대쪽 흔듦기 골반이 아래로 떨어지는 '트렌델렌버그 징후(Trendelenburg sign)'와 직접적으로 관련된 근육의 약화는?",
+                options: [
+                    { text: "큰볼기근 (Gluteus maximus)", rationale: "큰볼기근 약화 시에는 몸통이 뒤로 기울어지는(Backward lean) 보상 작용이 나타납니다.", isCorrect: false },
+                    { text: "중간볼기근 (Gluteus medius)", rationale: "중간볼기근은 한다리지지기 동안 이마면(Frontal plane)에서 골반의 좌우 수평을 유지하는 핵심 근육으로, 이 근육이 약화되면 트렌델렌버그 보행이나 오리걸음(Waddling gait)이 나타납니다.", isCorrect: true },
+                    { text: "넙다리네갈래근 (Quadriceps)", rationale: "네갈래근 약화는 시상면에서 체간의 앞쪽 굽힘이나 무릎을 강제로 편 상태로 걷는 보행을 유발합니다.", isCorrect: false },
+                    { text: "종아리세갈래근 (Triceps surae)", rationale: "이 근육 군의 약화는 발꿈치를 굴려 앞으로 나아가지 못해(Push-off 약화) 보폭이 짧아지는 원인이 됩니다.", isCorrect: false }
+                ],
+                hint: "이마면(Frontal plane)에서 골반의 하강을 방지하며, 보행 시 다리를 바깥쪽으로 벌리는(Abduction) 작용을 하는 엉덩관절 근육입니다."
+            },
+            {
+                question: "정상 보행 중 에너지 소비를 최소화하기 위한 운동형상학적 전략으로, 신체의 질량중심(CoM)이 '위쪽으로 과도하게 이동하는 것'을 감소시키는 작용은?",
+                options: [
+                    { text: "수평면에서의 골반 돌림운동", rationale: "수평면에서의 골반 돌림운동은 보폭을 기능적으로 길게 만들어 질량중심(CoM)의 '아래쪽' 이동을 감소시킵니다.", isCorrect: false },
+                    { text: "디딤기에서의 무릎 굽힘", rationale: "신체가 가장 높이 올라가는 중간디딤기 무렵에 무릎을 약 15도 정도 굽힘으로써 신체 질량중심의 위쪽 상승을 억제하고 에너지를 절약합니다.", isCorrect: true },
+                    { text: "시상면에서의 발목 돌림운동", rationale: "발목의 돌림(Heel, Ankle, Toe rocker)은 질량중심의 '아래쪽' 이동을 부드럽게 감소시키는 역할을 합니다.", isCorrect: false },
+                    { text: "이마면에서의 엉덩관절 돌림운동(한발짝너비)", rationale: "한발짝 너비를 8~10cm로 유지하는 것은 질량중심의 '양 옆쪽(측면)' 이동을 감소시키는 전략입니다.", isCorrect: false }
+                ],
+                hint: "신체가 최고점에 도달하는 순간, 지지하는 다리의 길이를 기능적으로 약간 짧게 만들어주는 관절의 움직임입니다."
+            },
+            {
+                question: "넙다리네갈래근(Quadriceps)의 심각한 약화를 가진 환자가 초기 닿기(Initial contact) 직후 체중을 수용할 때 무릎이 꺾이는 것(Buckling)을 방지하기 위해 흔히 취하는 보상 작용은?",
+                options: [
+                    { text: "몸통을 뒤로 기울임 (Backward trunk lean)", rationale: "이는 엉덩관절 폄근(큰볼기근) 약화 시 엉덩관절을 수동적으로 펴기 위해 나타나는 보행입니다.", isCorrect: false },
+                    { text: "몸통을 앞쪽으로 기울임 (Forward trunk lean)", rationale: "몸통을 앞으로 기울여 신체의 질량중심(CoM) 벡터를 무릎 관절축의 앞쪽으로 이동시킴으로써, 무릎을 강제로 수동적 폄(고정) 상태로 유지하는 보상 작용입니다.", isCorrect: true },
+                    { text: "골반을 위로 들어 올림 (Hip hiking)", rationale: "이는 흔듦기 다리를 짧게 만들지 못할 때(발목 강직 등) 발이 끌리는 것을 막기 위해 동측 요방형근 등을 이용해 골반을 올리는 현상입니다.", isCorrect: false },
+                    { text: "반대쪽 발 까치발 딛기 (Vaulting)", rationale: "흔듦기 측 다리가 뻣뻣하여 길어졌을 때, 디딤기 측 다리의 발뒤꿈치를 들어올려 공간을 확보하는 보상 작용입니다.", isCorrect: false }
+                ],
+                hint: "질량중심(지면반발력 벡터)의 위치를 물리적으로 변경하여 무릎이 구부러지는 모멘트 대신 펴지는 모멘트를 발생시키려는 전략입니다."
+            },
+            {
+                question: "파킨슨병(Parkinson's disease) 환자에게서 두드러지게 관찰되며, 몸통을 앞쪽으로 굽힌 자세에서 아주 짧고 발을 끌면서 점차 걷는 속도가 주체할 수 없이 빨라지는 보행 양상은?",
+                options: [
+                    { text: "가위 걸음 (Scissoring gait)", rationale: "가위 걸음은 뇌성마비 등에서 엉덩관절 모음근(Adductor)의 경련성 마비로 인해 무릎이 서로 교차되며 걷는 양상입니다.", isCorrect: false },
+                    { text: "실조성 걸음 (Ataxic gait)", rationale: "실조성 걸음은 소뇌 손상 등으로 감각이나 협응이 저하되어, 기저면을 넓게 벌리고 비틀거리며 걷는 양상입니다.", isCorrect: false },
+                    { text: "가속 걸음 (Festination gait)", rationale: "파킨슨 환자의 전형적인 보행으로, 앞으로 쏠린 무게 중심을 쫓아가듯 보폭은 짧고 속도는 점점 더 빨라지는(가속되는) 종종걸음입니다.", isCorrect: true },
+                    { text: "행위상실증 걸음 (Apraxic gait)", rationale: "대뇌 이마엽 손상으로 움직임의 계획이 상실되어 마치 발바닥이 지면에 자석처럼 붙은 듯 떼지 못하는 걸음입니다.", isCorrect: false }
+                ],
+                hint: "영어로는 Festination gait라고 불리며, 시작은 어려우나 한번 시작하면 앞으로 넘어질 듯 속도를 제어하지 못하는 특징을 갖습니다."
+            },
+            {
+                question: "정상 성인의 보행 중 신체 질량중심(Center of Mass, CoM)의 수직 및 수평 이동폭에 대한 설명으로 올바른 것은?",
+                options: [
+                    { text: "전체적인 수직 이동은 약 10cm, 양 옆쪽 이동은 10cm이다.", rationale: "10cm의 이동은 보행의 에너지 효율을 급격히 떨어뜨리는 매우 큰 수치입니다.", isCorrect: false },
+                    { text: "전체적인 수직 이동은 약 5cm, 양 옆쪽 이동은 약 4cm이다.", rationale: "정상 보행 시 CoM은 에너지를 최소화하기 위해 상하로 약 5cm, 좌우로 약 4cm의 좁은 정현파(Sine wave) 궤적을 부드럽게 그리며 이동합니다.", isCorrect: true },
+                    { text: "전체적인 수직 이동은 0cm에 수렴해야 정상이다.", rationale: "생체역학적으로 역진자(Inverted pendulum) 모델을 따르는 보행에서 수직 이동이 0cm인 것은 불가능하며 부자연스럽습니다.", isCorrect: false },
+                    { text: "전체적인 양 옆쪽 이동은 수직 이동보다 더 크다.", rationale: "일반적으로 수직(상하) 이동폭(약 5cm)이 수평(양 옆) 이동폭(약 4cm)보다 미세하게 더 큽니다.", isCorrect: false }
+                ],
+                hint: "신체의 중심은 가장 낮을 때(양다리 지지기)와 가장 높을 때(중간 디딤기) 사이의 편차가 좌우 흔들림 편차보다 1cm가량 큽니다."
+            },
+            {
+                question: "발목의 발바닥쪽굽힘 구축(Ankle plantar flexor contracture)을 지닌 환자의 보행 특징에 대한 설명으로 옳지 않은 것은?",
+                options: [
+                    { text: "지면과의 초기 접촉(Initial contact)이 발꿈치가 아닌 발앞부(Forefoot)로 이루어진다.", rationale: "발목이 발바닥 쪽으로 굽은 상태로 굳어 있으므로, 발뒤꿈치 닿기가 불가능해져 발앞부 접촉이 관찰됩니다. (옳은 설명)", isCorrect: false },
+                    { text: "중간디딤기(Mid stance)에서 발꿈치를 지면에 닿게 하려다 무릎의 과다폄(Hyperextension)이 유발된다.", rationale: "발목 배측굴곡이 제한되므로, 하퇴(Tibia)가 앞으로 기울지 못하고 뒤로 밀려 무릎이 과다하게 펴지는 전반슬 현상이 발생합니다. (옳은 설명)", isCorrect: false },
+                    { text: "후기디딤기(Terminal stance)에서 신체 전진을 유지하기 위해 앞쪽 몸통 기울임이 나타난다.", rationale: "정상적인 밀기(Push off)가 제한되므로, 질량 중심을 앞으로 이동시키기 위해 상체를 앞쪽으로 기울이는 보상이 나타납니다. (옳은 설명)", isCorrect: false },
+                    { text: "흔듦기(Swing phase) 시 발가락이 땅에 걸리지 않게 하는 엉덩관절 휘돌림(Circumduction)은 절대 발생하지 않는다.", rationale: "발바닥쪽굽힘 구축은 흔듦기 다리를 기능적으로 길게 만듭니다. 이를 지면에서 띄우기 위해 엉덩관절 휘돌림, 도약(Vaulting), 과도한 고관절 굽힘 등 다양한 보상작용이 필연적으로 발생할 수 있습니다. 따라서 '절대 발생하지 않는다'는 틀린 설명입니다.", isCorrect: true }
+                ],
+                hint: "구축으로 인해 까치발 상태가 되면 다리의 길이는 기능적으로 더 길어지게 됩니다. 긴 다리를 앞으로 가져가기 위해서는 추가적인 보상 행동이 반드시 필요합니다."
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let isAnswered = false;
+
+        // Shuffle options for a question
+        function shuffleOptions(options) {
+            for (let i = options.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [options[i], options[j]] = [options[j], options[i]];
+            }
+            return options;
+        }
+
+        function loadQuestion() {
+            const questionData = quizData[currentQuestionIndex];
+            
+            // Reset UI states
+            isAnswered = false;
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('rationale-container').classList.add('hidden');
+            document.getElementById('hint-box').classList.add('hidden');
+            
+            // Show hint button if hint exists
+            if(questionData.hint) {
+                document.getElementById('hint-btn').classList.remove('hidden');
+                document.getElementById('hint-text').innerText = questionData.hint;
+            } else {
+                document.getElementById('hint-btn').classList.add('hidden');
+            }
+
+            // Update Header & Progress
+            document.getElementById('question-counter').innerText = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+            document.getElementById('question-text').innerText = questionData.question;
+            const progress = ((currentQuestionIndex) / quizData.length) * 100;
+            document.getElementById('progress-bar').style.width = `${progress}%`;
+
+            // Load Options
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            // Deep copy and shuffle options so we don't mutate original array permanently
+            const shuffledOptions = shuffleOptions([...questionData.options]);
+
+            shuffledOptions.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-300 hover:bg-blue-50 text-slate-700 font-medium font-sans leading-relaxed';
+                btn.innerHTML = `<span class="inline-block w-6 h-6 rounded-full bg-slate-100 text-slate-500 text-center text-sm leading-6 mr-3 font-bold align-middle shrink-0">${String.fromCharCode(65 + index)}</span> <span class="align-middle">${option.text}</span>`;
+                
+                btn.onclick = () => selectAnswer(btn, option.isCorrect, option.rationale, shuffledOptions);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function toggleHint() {
+            const hintBox = document.getElementById('hint-box');
+            hintBox.classList.toggle('hidden');
+        }
+
+        function selectAnswer(selectedBtn, isCorrect, rationale, optionsData) {
+            if (isAnswered) return;
+            isAnswered = true;
+
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            // Disable all buttons and highlight correct/incorrect
+            buttons.forEach((btn, index) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-blue-300', 'hover:bg-blue-50');
+                
+                if (optionsData[index].isCorrect) {
+                    btn.classList.add('correct'); // Highlight actual correct answer
+                    // Change icon to check
+                    btn.children[0].className = "inline-block w-6 h-6 rounded-full bg-green-200 text-green-700 text-center text-sm leading-6 mr-3 font-bold";
+                    btn.children[0].innerHTML = '<i class="fa-solid fa-check"></i>';
+                }
+            });
+
+            const rationaleContainer = document.getElementById('rationale-container');
+            const rationaleTitle = document.getElementById('rationale-title');
+            
+            if (isCorrect) {
+                score++;
+                rationaleContainer.className = 'mt-6 p-5 rounded-xl border border-green-200 bg-green-50 fade-in';
+                rationaleTitle.className = 'font-bold text-lg mb-2 flex items-center gap-2 text-green-800';
+                rationaleTitle.innerHTML = '<i class="fa-solid fa-circle-check"></i> 정답입니다!';
+            } else {
+                selectedBtn.classList.add('incorrect');
+                selectedBtn.children[0].className = "inline-block w-6 h-6 rounded-full bg-red-200 text-red-700 text-center text-sm leading-6 mr-3 font-bold";
+                selectedBtn.children[0].innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                
+                rationaleContainer.className = 'mt-6 p-5 rounded-xl border border-red-200 bg-red-50 fade-in';
+                rationaleTitle.className = 'font-bold text-lg mb-2 flex items-center gap-2 text-red-800';
+                rationaleTitle.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> 오답입니다.';
+            }
+
+            document.getElementById('rationale-text').innerText = rationale;
+            rationaleContainer.classList.remove('hidden');
+            
+            // Hide hint if it was open
+            document.getElementById('hint-box').classList.add('hidden');
+
+            // Show Next button
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.classList.remove('hidden');
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.innerHTML = '결과 보기 <i class="fa-solid fa-flag-checkered"></i>';
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function showResult() {
+            document.getElementById('quiz-container').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+            document.getElementById('final-score').innerText = score;
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-container').classList.remove('hidden');
+            loadQuestion();
+        }
+
+        // Initialize first question
+        window.onload = loadQuestion;
+    </script>
+</body>
+</html>
